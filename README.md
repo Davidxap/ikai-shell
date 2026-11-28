@@ -217,7 +217,7 @@ known limitation: see [docs/THEME_ARCHITECTURE.md](docs/THEME_ARCHITECTURE.md).
     `~/.config/omarchy/hooks/theme-set.d/60-ito-lock.sh`, so it follows theme changes (`ito-lock revert` removes it);
   - the screensaver and fastfetch styles edit `hypridle.conf` and the fastfetch config.
 - **Boot logo:** `ito-plymouth apply` is the only step that needs your password. It runs in a terminal, shows the exact
-  command first, asks before running it, and only runs Omarchy's own root-owned `omarchy-plymouth-set`.
+  command first, asks before running it, and only runs Omarchy's own `omarchy-plymouth-set` when no other user can modify it.
 - **Switching shells:** `scripts/shell-switch` backs up any GTK CSS or Waybar config it replaces to
   `~/.config/ito/backups/<time>/`.
 

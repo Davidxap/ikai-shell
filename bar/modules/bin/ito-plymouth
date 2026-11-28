@@ -368,14 +368,15 @@ def ask(tin, tout, text):
 
 
 def root_owned_bin(name):
-    """Omarchy script that will ask for sudo: refuse it unless root owns it and only root can write it (OMARCHY_PATH is env)."""
+    """Omarchy script that will ask for sudo: refuse it unless root or this user owns it and no one else can write it
+    (OMARCHY_PATH is env; /usr/share installs are root's, ~/.local/share ones the user's)."""
     p = OMARCHY_PATH / "bin" / name
     try:
         st = p.stat()
     except OSError:
         fail(f"{p} was not found; nothing was changed")
-    if st.st_uid != 0 or st.st_mode & 0o022:
-        fail(f"{p} is not owned and only writable by root, so it will not be run with sudo; nothing was changed")
+    if st.st_uid not in (0, os.getuid()) or st.st_mode & 0o022:
+        fail(f"{p} is owned by someone else or writable by others, so it will not be run with sudo; nothing was changed")
     return str(p)
 
 
