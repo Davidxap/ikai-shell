@@ -7,6 +7,7 @@
 ITO_RUN="${ITO_RUN:-$HOME/.config/omarchy/bar/modules/bin/ito-screensaver}"
 # A lab run sets ITO_SCREENSAVER_CLASS=ito.screensaver.lab so it never matches, nor is matched by, the real screensaver's class.
 CLASS="${ITO_SCREENSAVER_CLASS:-org.omarchy.screensaver}"
+[[ $CLASS =~ ^[A-Za-z0-9._-]+$ ]] || CLASS=org.omarchy.screensaver   # it is spliced into a command line
 RUNNER=("$ITO_RUN" run)
 # Hyprland's exec does not pass this script's environment on, so a lab class travels on the command line.
 [[ $CLASS != org.omarchy.screensaver ]] && RUNNER=(env "ITO_SCREENSAVER_CLASS=$CLASS" "$ITO_RUN" run)
@@ -43,7 +44,8 @@ hypr_exec() {
   local command
   printf -v command '%q ' "$@"
 
-  hyprctl dispatch "hl.dsp.exec_cmd([[$command]])" >/dev/null 2>&1 || hyprctl dispatch exec -- bash -lc "$command" >/dev/null
+  # a "]]" would close the Lua long string, so such a command only takes the argv fallback
+  { [[ $command != *']]'* ]] && hyprctl dispatch "hl.dsp.exec_cmd([[$command]])" >/dev/null 2>&1; } || hyprctl dispatch exec -- bash -lc "$command" >/dev/null
 }
 
 SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"

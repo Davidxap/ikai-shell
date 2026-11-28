@@ -29,7 +29,7 @@ Ui.BarWidget {
     return out
   }
 
-  readonly property string host: Qt.resolvedUrl("../../bar/modules/bin/ito-host").toString().replace("file://", "")
+  readonly property string host: decodeURIComponent(Qt.resolvedUrl("../../bar/modules/bin/ito-host").toString().replace("file://", ""))
   readonly property url art: Qt.resolvedUrl("../../bar/modules/ito-art/")
   readonly property int glyph: Math.round(root.barSize * cfg.get("iconScale", 0.62))
 
@@ -57,7 +57,7 @@ Ui.BarWidget {
       toggleNight.command = [host, "nightlight", "toggle"]
       toggleNight.running = true
     }
-    else if (id === "record" && root.bar) root.bar.run(host + " record")
+    else if (id === "record" && root.bar) root.bar.run("'" + host.replace(/'/g, "'\\''") + "' record")
   }
 
   Process {

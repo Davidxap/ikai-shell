@@ -240,6 +240,7 @@ Ui.BarWidget {
                 Text {
                   width: parent.width - stamp.implicitWidth - 8
                   text: String(modelData.summary || modelData.app || "Notification")
+                  textFormat: Text.PlainText
                   color: cfg.bone
                   font.family: "Noto Serif"; font.pixelSize: 13; font.weight: Font.DemiBold
                   elide: Text.ElideRight
@@ -257,6 +258,7 @@ Ui.BarWidget {
                 width: parent.width
                 visible: text !== ""
                 text: String(modelData.body || "").replace(/<[^>]*>/g, "")
+                textFormat: Text.PlainText
                 color: Qt.rgba(cfg.bone.r, cfg.bone.g, cfg.bone.b, 0.72)
                 font.family: "Noto Serif"; font.pixelSize: 12
                 wrapMode: Text.Wrap
