@@ -204,6 +204,23 @@ the exception: `ito.audio`, `ito.network`, `ito.bluetooth`, `ito.display` and `i
 Omarchy's own widgets and still call Omarchy's CLI tools (`omarchy-*`) for their panels. That is a deliberate,
 known limitation: see [docs/THEME_ARCHITECTURE.md](docs/THEME_ARCHITECTURE.md).
 
+## What it changes on your machine
+
+- **Install** (`install.sh` or `scripts/deploy.sh`) copies `bar/modules`, `themes/ito-verse` and `plugins/ito.*` into
+  `~/.config/omarchy/`, where the running shell loads them as code. It creates `~/.config/omarchy/shell.ito.json` and
+  `~/.config/ito/repo` if they are missing, and restarts the shell once. It never uses `sudo` and downloads nothing.
+- **Network:** the only request IKAI makes is the weather widget, which asks `https://wttr.in` for the forecast of the
+  coordinates or place name in Omarchy's weather setting. Nothing else leaves the machine.
+- **Opt-in changes** happen only when you turn the feature on in the Control Centre, and each one keeps a `.orig`
+  backup and has a revert:
+  - the lock-screen theme edits `~/.config/hypr/` and adds the hook
+    `~/.config/omarchy/hooks/theme-set.d/60-ito-lock.sh`, so it follows theme changes (`ito-lock revert` removes it);
+  - the screensaver and fastfetch styles edit `hypridle.conf` and the fastfetch config.
+- **Boot logo:** `ito-plymouth apply` is the only step that needs your password. It runs in a terminal, shows the exact
+  command first, asks before running it, and only runs Omarchy's own root-owned `omarchy-plymouth-set`.
+- **Switching shells:** `scripts/shell-switch` backs up any GTK CSS or Waybar config it replaces to
+  `~/.config/ito/backups/<time>/`.
+
 ## Everyday tools
 
 Everything below lives in `bar/modules/bin/`, is installed once deployed, and is meant to be run directly:

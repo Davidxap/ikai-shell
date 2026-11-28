@@ -7,12 +7,14 @@ omarchy="$HOME/.config/omarchy"
 
 echo "IKAI 0.2.0-beta"
 echo
-echo "This will:"
-echo "  - copy the bar modules and the plugins/ito.* folders into $omarchy"
-echo "  - keep your own IKAI settings if you already have any"
-echo "  - keep the shell you use now as its own entry, so you can go back to it (Setup page, or scripts/shell-switch)"
+echo "This will write, under $omarchy:"
+echo "  - bar/modules, themes/ito-verse and plugins/ito.* (copied from this folder; the running shell loads them as code)"
+echo "  - shell.ito.json and the ito.bar marker, only if they are missing (your own files are left alone)"
+echo "and also:"
+echo "  - $HOME/.config/ito/repo, which remembers where this folder is"
 echo "  - restart the shell once if it is running"
-echo "It does not touch Omarchy's own files, and it does not switch shells until you say so."
+echo "It keeps your IKAI settings and the shell you use now (go back from the Setup page or scripts/shell-switch)."
+echo "It does not use sudo, does not download anything, and does not switch shells until you say so."
 echo
 
 missing=()
