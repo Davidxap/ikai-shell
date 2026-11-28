@@ -11,7 +11,7 @@ Ui.BarWidget {
   id: root
   moduleName: "davidxap.ito-verse-shell"
 
-  readonly property string here: Qt.resolvedUrl(".").toString().replace("file://", "")
+  readonly property string here: decodeURIComponent(Qt.resolvedUrl(".").toString().replace("file://", ""))
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight

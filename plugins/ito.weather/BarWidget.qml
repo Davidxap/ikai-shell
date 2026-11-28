@@ -102,8 +102,9 @@ Ui.BarWidget {
 
   function refresh() {
     if (fetch.running) return
-    fetch.command = ["sh", "-c",
-      "curl -fsS --max-time 20 'https://wttr.in/" + root.query() + "?format=j1'"]
+    // argv, not sh -c: the place name comes from a settings file
+    fetch.command = ["curl", "-fsS", "--max-time", "20",
+      "https://wttr.in/" + root.query() + "?format=j1"]
     fetch.running = true
   }
 

@@ -22,7 +22,8 @@ Ui.BarWidget {
     path: Qt.resolvedUrl("../../bar/modules/ito-style.json").toString().replace("file://", "")
   }
 
-  readonly property string host: Qt.resolvedUrl("../../bar/modules/bin/ito-host").toString().replace("file://", "")
+  // single-quoted for the bash -lc string that bar.run() executes
+  readonly property string host: "'" + decodeURIComponent(Qt.resolvedUrl("../../bar/modules/bin/ito-host").toString().replace("file://", "")).replace(/'/g, "'\\''") + "'"
   readonly property color blood: cfg.blood
 
   // The mark on the button: the sheet spiral by default (it is what the whole suite takes its name from), a

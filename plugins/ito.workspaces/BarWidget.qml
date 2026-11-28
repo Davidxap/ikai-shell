@@ -23,7 +23,8 @@ import "../../bar/modules/ItoMotion.js" as Motion
 //   4. No letters. The numerals style draws pre-rendered seals, not text.
 Ui.BarWidget {
   id: root
-  readonly property string host: Qt.resolvedUrl("../../bar/modules/bin/ito-host").toString().replace("file://", "")
+  // single-quoted for the bash -lc string that bar.run() executes
+  readonly property string host: "'" + decodeURIComponent(Qt.resolvedUrl("../../bar/modules/bin/ito-host").toString().replace("file://", "")).replace(/'/g, "'\\''") + "'"
   moduleName: "ito.workspaces"
 
   // Settings come from the sidecar first, because the engine rewrites
@@ -207,7 +208,7 @@ Ui.BarWidget {
 
   function focusWorkspace(id) {
     if (!root.bar) return
-    root.bar.run(host + " workspace " + id)
+    root.bar.run(host + " workspace " + Number(id))
   }
 
   function stateOf(focused, occupied, urgent) {
