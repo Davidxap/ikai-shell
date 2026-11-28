@@ -94,8 +94,12 @@ register_omarchy_variant() {
     variant_installed "$name" || true
 }
 
+launch_caelestia() {
+    CAELESTIA_WALLPAPERS_DIR="$HOME/.local/share/wallpapers" setsid quickshell -c caelestia >/dev/null 2>&1 < /dev/null &
+}
+
 register_caelestia() {
-    SHELL_CMD[caelestia]="CAELESTIA_WALLPAPERS_DIR=\"$HOME/.local/share/wallpapers\" setsid quickshell -c caelestia >/dev/null 2>&1 < /dev/null &"
+    SHELL_CMD[caelestia]="launch_caelestia"
     SHELL_GTK[caelestia]="caelestia"
     SHELL_KIND[caelestia]="quickshell"
     SHELL_ON_ACTIVATE[caelestia]="activate_caelestia_extras"
@@ -120,7 +124,7 @@ register_quickshell_configs() {
         name="$(basename "$d")"
         [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || continue        # the name ends up in a command line
         is_registered "$name" && continue
-        SHELL_CMD[$name]="setsid quickshell -c $name >/dev/null 2>&1 < /dev/null &"
+        SHELL_CMD[$name]="quickshell -c $name"
         SHELL_GTK[$name]=""
         SHELL_ON_ACTIVATE[$name]=""
         SHELL_ON_DEACTIVATE[$name]=""
@@ -137,7 +141,7 @@ register_standalone() {
         name="${pair%%:*}"; cmd="${pair#*:}"
         command -v "$name" >/dev/null 2>&1 || continue
         is_registered "$name" && continue
-        SHELL_CMD[$name]="setsid $cmd >/dev/null 2>&1 < /dev/null &"
+        SHELL_CMD[$name]="$cmd"
         SHELL_GTK[$name]=""
         SHELL_ON_ACTIVATE[$name]=""
         SHELL_ON_DEACTIVATE[$name]=""
@@ -382,8 +386,19 @@ set_caelestia_gtk_authority() {
     fi
 }
 
+# Copies user files to ~/.config/ito/backups/<time>/ (same layout under $HOME) before they are removed or overwritten.
+backup_user_files() {
+    local dest="$HOME/.config/ito/backups/$(date +%Y%m%d-%H%M%S)" p
+    for p in "$@"; do
+        [[ -e "$p" ]] || continue
+        mkdir -p "$dest" && (cd "$HOME" && cp -a --parents "${p#"$HOME"/}" "$dest/") \
+            && log_info "Backed up $p to $dest"
+    done
+}
+
 clear_caelestia_gtk() {
     log_info "Clearing Caelestia GTK overrides..."
+    backup_user_files "$HOME"/.config/gtk-{3.0,4.0}/{gtk,thunar}.css
     rm -f ~/.config/gtk-3.0/gtk.css ~/.config/gtk-3.0/thunar.css 2>/dev/null
     rm -f ~/.config/gtk-4.0/gtk.css ~/.config/gtk-4.0/thunar.css 2>/dev/null
 }
@@ -473,7 +488,14 @@ start_target() {
     if [[ "${SHELL_KIND[$target]:-}" == "omarchy" ]]; then
         swap_omarchy_variant "$target"
     fi
-    eval "${SHELL_CMD[$target]}"
+    # SHELL_CMD holds a launcher function name or a plain argv (no shell syntax), so nothing is eval'd
+    local -a argv
+    read -ra argv <<< "${SHELL_CMD[$target]}"
+    if declare -F "${argv[0]}" >/dev/null; then
+        "${argv[0]}"
+    else
+        setsid "${argv[@]}" >/dev/null 2>&1 < /dev/null &
+    fi
 }
 
 # The recorded choice is only a memory; what is on the machine is the truth.
@@ -636,6 +658,7 @@ cmd_waybar_on() {
     close_by_pattern "waybar"
 
     # 2. Copy theme waybar config into place
+    backup_user_files "$WAYBAR_DIR"
     mkdir -p "$WAYBAR_DIR"
     cp -r "$src/." "$WAYBAR_DIR/"
     log_ok "Waybar config: $theme"
@@ -666,6 +689,7 @@ cmd_waybar_off() {
     rm -f "$WAYBAR_TOGGLE" "$WAYBAR_CHOICE"
     # Restore omarchy's bundled waybar config (so future 'waybar on' is clean)
     if [[ -f "$THEMES_DIR/lavender/waybar/config.jsonc" ]]; then
+        backup_user_files "$WAYBAR_DIR"
         cp -r "$THEMES_DIR/lavender/waybar/." "$WAYBAR_DIR/" 2>/dev/null || true
     fi
     log_ok "Waybar off — native bar restored (choice cleared)"

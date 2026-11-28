@@ -367,6 +367,18 @@ def ask(tin, tout, text):
     return tin.readline().strip().lower() in ("y", "yes")
 
 
+def root_owned_bin(name):
+    """Omarchy script that will ask for sudo: refuse it unless root owns it and only root can write it (OMARCHY_PATH is env)."""
+    p = OMARCHY_PATH / "bin" / name
+    try:
+        st = p.stat()
+    except OSError:
+        fail(f"{p} was not found; nothing was changed")
+    if st.st_uid != 0 or st.st_mode & 0o022:
+        fail(f"{p} is not owned and only writable by root, so it will not be run with sudo; nothing was changed")
+    return str(p)
+
+
 def cmd_apply():
     tty = need_tty()
     if tty is None:
@@ -380,7 +392,7 @@ def cmd_apply():
     tout.write("This will run (sudo, rebuilds the boot image, also changes the SDDM login logo):\n  " + " ".join(cmd) + "\n")
     if not ask(tin, tout, "Continue?"):
         fail("cancelled; nothing was changed")
-    p = subprocess.run([str(OMARCHY_PATH / "bin" / cmd[0])] + cmd[1:], env={**os.environ, "OMARCHY_PATH": str(OMARCHY_PATH)})
+    p = subprocess.run([root_owned_bin(cmd[0])] + cmd[1:], env={**os.environ, "OMARCHY_PATH": str(OMARCHY_PATH)})
     if p.returncode != 0:
         fail(f"omarchy-plymouth-set failed (exit {p.returncode}); the boot screen was not recorded as applied")
     APPLIED.parent.mkdir(parents=True, exist_ok=True)
@@ -397,7 +409,7 @@ def cmd_reset():
     tout.write("This runs omarchy-plymouth-reset (sudo): Omarchy's own boot screen and login logo come back.\n")
     if not ask(tin, tout, "Continue?"):
         fail("cancelled; nothing was changed")
-    p = subprocess.run([str(OMARCHY_PATH / "bin" / "omarchy-plymouth-reset")], env={**os.environ, "OMARCHY_PATH": str(OMARCHY_PATH)})
+    p = subprocess.run([root_owned_bin("omarchy-plymouth-reset")], env={**os.environ, "OMARCHY_PATH": str(OMARCHY_PATH)})
     if p.returncode != 0:
         fail(f"omarchy-plymouth-reset failed (exit {p.returncode})")
     APPLIED.unlink(missing_ok=True)
