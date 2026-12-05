@@ -10,10 +10,10 @@ nearly everything without touching a file.
 
 ![IKAI on a dark and a light Omarchy theme: the bar, the workspaces page and the logo page](docs/screenshots/preview.jpg)
 
-> **Status: beta.** This is the first version meant to be installed and used. It has been swept option by option
-> and reviewed, but it is young: if anything looks wrong, open the Control Centre → **Health**, press
-> **Copy report for an AI assistant** and paste it into any assistant, or read
-> [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+> [!WARNING]
+> **Archived: not compatible with Omarchy 4.6 or newer.** IKAI v0.2.0-beta was built for earlier Omarchy releases
+> and no longer works after the Omarchy 4.6 update. The repository is archived (read-only) until it is updated
+> for the new version. Do not install it on a current Omarchy system.
 
 Fan work, not affiliated with or endorsed by Junji Ito, his publishers, Konami, HANCORE or Omarchy. See
 [Credits](#credits-plainly) and [Licence](#licence).
